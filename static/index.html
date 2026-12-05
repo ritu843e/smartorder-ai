@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartOrder AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>SmartOrder AI</h1>
+    <p>B2B ordering assistant · demo data · <span id="mode">checking…</span></p>
+  </header>
+  <nav>
+    <button data-tab="chat" class="active">Assistant</button>
+    <button data-tab="upload">Order from document</button>
+    <button data-tab="catalog">Catalog</button>
+    <button data-tab="orders">Orders</button>
+    <button data-tab="ops">Support</button>
+  </nav>
+  <main>
+    <section id="chat" class="tab active">
+      <div id="log" aria-live="polite"></div>
+      <div class="chips">
+        <button>something to measure dimensions</button>
+        <button>I need 60 BRG-6205 and 10 brass ball valves to Jaipur</button>
+        <button>order 5 VLV-GT50</button>
+        <button>compare PMP-C100 and PMP-C300</button>
+        <button>can I send back a motor?</button>
+        <button>where is my order?</button>
+      </div>
+      <form id="chatForm" class="row">
+        <input id="message" placeholder="Ask or order in plain English" autocomplete="off" required>
+        <button>Send</button>
+      </form>
+    </section>
+
+    <section id="upload" class="tab">
+      <p>Paste a buyer's email, or choose a PDF / CSV / TXT purchase order (see the <code>samples</code> folder).</p>
+      <textarea id="email" rows="7">Dear team,
+Please send 50 units of BRG-6205 and 3 motors 5 HP to our Jaipur plant.
+Regards, Demo Engineering Works</textarea>
+      <div class="row"><input type="file" id="file" accept=".pdf,.csv,.txt,.eml"><button id="extract">Extract order</button></div>
+      <div id="extracted"></div>
+    </section>
+
+    <section id="catalog" class="tab"><div id="products" class="grid"></div><pre id="content" hidden></pre></section>
+
+    <section id="orders" class="tab"><div id="orderList"></div></section>
+
+    <section id="ops" class="tab">
+      <p>Automatic ticket triage.</p>
+      <textarea id="ticket" rows="4">Urgent: payment was deducted twice for our last order.</textarea>
+      <div class="row"><button id="triage">Analyse ticket</button></div>
+      <pre id="triageResult" hidden></pre>
+    </section>
+
+    <aside id="draft" hidden></aside>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
