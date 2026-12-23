@@ -3,6 +3,7 @@
 No API key? Every function returns None and the app uses simple offline rules.
 So the demo never breaks, even without internet at the hackathon.
 """
+import time
 import json
 import logging
 import os
@@ -29,10 +30,46 @@ def enabled():
     return bool(api_key())
 
 
+
 def _post(url, body):
-    response = requests.post(url, json=body, timeout=30, headers={"x-goog-api-key": api_key()})
-    response.raise_for_status()
-    return response.json()
+    headers = {"x-goog-api-key": api_key()}
+    retryable_codes = {408, 429, 500, 502, 503, 504}
+
+    for attempt in range(3):
+        try:
+            response = requests.post(
+                url,
+                json=body,
+                timeout=(10, 35),
+                headers=headers
+            )
+            response.raise_for_status()
+            return response.json()
+
+        except requests.RequestException as error:
+            status = getattr(
+                getattr(error, "response", None),
+                "status_code", None
+            )
+
+            retryable = (
+                status in retryable_codes
+                or isinstance(
+                    error,
+                    (requests.Timeout, requests.ConnectionError)
+                )
+            )
+
+            if not retryable or attempt == 2:
+                raise
+
+            wait = 2 ** attempt
+            log.warning(
+                "Gemini request failed. Retrying in %s seconds: %s",
+                wait, error
+            )
+            time.sleep(wait)
+
 
 
 def ask(prompt, as_json=False):
